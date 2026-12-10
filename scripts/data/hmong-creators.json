@@ -1,0 +1,26 @@
+[
+  { "name": "Hmoob film", "platform": "youtube", "url": "https://www.youtube.com/c/Hmoobfilm", "youtubeHandle": "@Hmoobfilm", "followers": 1140000, "languages": ["hmong"], "niche": "movies", "region": "Laos / Thailand", "notes": "Custom URL /c/Hmoobfilm; check the handle if the refresh reports it not found" },
+  { "name": "Clip girl comedy funny", "platform": "youtube", "url": "https://www.youtube.com/channel/UCNYdauY0B_8qGOD7at_MGLA", "youtubeChannelId": "UCNYdauY0B_8qGOD7at_MGLA", "followers": 240000, "languages": ["hmong"], "niche": "comedy", "region": "Laos" },
+  { "name": "Hmong Movie Channel", "platform": "youtube", "url": "https://www.youtube.com/@HmongMovieChannel", "youtubeHandle": "@HmongMovieChannel", "followers": 163000, "languages": ["hmong"], "niche": "movies", "region": "" },
+  { "name": "Suab Hmong Broadcasting", "platform": "youtube", "url": "https://www.youtube.com/@suabhmong", "youtubeHandle": "@suabhmong", "followers": 127000, "languages": ["hmong", "english"], "niche": "news", "region": "US" },
+  { "name": "3HMONGTV", "platform": "youtube", "url": "https://www.youtube.com/channel/UCs6Jrb-GcbxfTwzpNzF_uYQ", "youtubeChannelId": "UCs6Jrb-GcbxfTwzpNzF_uYQ", "followers": 121000, "languages": ["hmong", "english"], "niche": "news", "region": "US" },
+  { "name": "Dawb Yaj Channel", "platform": "youtube", "url": "https://www.youtube.com/channel/UCLTXZ26UnOTJ0APFNVG7qJg", "youtubeChannelId": "UCLTXZ26UnOTJ0APFNVG7qJg", "followers": 105000, "languages": ["hmong"], "niche": "music", "region": "" },
+  { "name": "HMONG DID", "platform": "youtube", "url": "https://www.youtube.com/@hmongdid", "youtubeHandle": "@hmongdid", "followers": 94700, "languages": ["hmong", "thai"], "niche": "entertainment", "region": "Thailand" },
+  { "name": "Dab neeg Hmoob (Hmong Story)", "platform": "youtube", "url": "https://www.youtube.com/@dabneeghmoobhmongstorychan3877", "youtubeHandle": "@dabneeghmoobhmongstorychan3877", "followers": 61100, "languages": ["hmong"], "niche": "storytelling", "region": "Laos" },
+  { "name": "Hmong Singer Page", "platform": "youtube", "url": "https://www.youtube.com/channel/UC7Ic-BzuNo-IdKyKCWcrr5w", "youtubeChannelId": "UC7Ic-BzuNo-IdKyKCWcrr5w", "followers": 43800, "languages": ["hmong"], "niche": "music", "region": "Global" },
+  { "name": "Pov Hmông", "platform": "youtube", "url": "https://www.youtube.com/@Povhmong1728", "youtubeHandle": "@Povhmong1728", "followers": 6000, "languages": ["hmong", "vietnamese"], "niche": "vlog", "region": "Vietnam" },
+
+  { "name": "A Tủa Phình Hồ", "platform": "tiktok", "url": "", "followers": 200000, "languages": ["vietnamese", "hmong"], "niche": "lifestyle", "region": "Vietnam", "notes": "Sùng A Tủa, Lào Cai; village life and local tea. Add the profile URL." },
+  { "name": "NT One", "platform": "tiktok", "url": "", "followers": null, "languages": ["hmong"], "niche": "music", "region": "Vietnam" },
+
+  { "name": "H'Mong Village", "platform": "facebook", "url": "https://www.facebook.com/Khunghiduonglangmong/", "followers": 69000, "languages": ["vietnamese"], "niche": "tourism", "region": "Vietnam" },
+  { "name": "Deeda Thao", "platform": "facebook", "url": "https://www.facebook.com/deedathao2021/", "followers": 56912, "languages": ["hmong"], "niche": "music", "region": "" },
+  { "name": "Hmong Creations", "platform": "facebook", "url": "https://www.facebook.com/hmongcreations/", "followers": 18900, "languages": ["english"], "niche": "lifestyle", "region": "US" },
+  { "name": "De Mong Sapa", "platform": "facebook", "url": "https://www.facebook.com/demongsp/", "followers": 14864, "languages": ["vietnamese"], "niche": "tourism", "region": "Vietnam" },
+  { "name": "Hmong Luangprabang TV", "platform": "facebook", "url": "https://www.facebook.com/HmongluangprabangTV/", "followers": 13000, "languages": ["hmong", "lao"], "niche": "news", "region": "Laos" },
+  { "name": "Hmong USA TV", "platform": "facebook", "url": "https://www.facebook.com/hmong.usatv/", "followers": 13000, "languages": ["hmong"], "niche": "media", "region": "US" },
+  { "name": "Huab Vwj Fans", "platform": "facebook", "url": "https://www.facebook.com/huabvwjfans/", "followers": 7913, "languages": ["hmong"], "niche": "music", "region": "Laos", "notes": "Unofficial fan page" },
+  { "name": "Hmong TV", "platform": "facebook", "url": "https://www.facebook.com/HmongTv/", "followers": 3493, "languages": ["hmong"], "niche": "media", "region": "Global", "notes": "Count is page likes" },
+  { "name": "Yeng Hmong Lao", "platform": "facebook", "url": "https://www.facebook.com/yeng.hmong.lao/", "followers": 2300, "languages": ["hmong", "lao"], "niche": "community", "region": "Laos" },
+  { "name": "Hmong Thailand", "platform": "facebook", "url": "https://www.facebook.com/hluasnkaujhmoobTT/", "followers": 1200, "languages": ["hmong", "thai"], "niche": "community", "region": "Thailand" }
+]
