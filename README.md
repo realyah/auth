@@ -22,6 +22,7 @@ REST API built with **Express.js** and **MongoDB (Mongoose)**: hardened session 
 │   │   ├── auth.controller.js        # Register, login, logout, session, CSRF token
 │   │   ├── profile.controller.js     # Player profile + profile picture
 │   │   ├── loginEvent.controller.js  # Login locations: own history + admin map
+│   │   ├── creator.controller.js     # Hmong creators ranking + admin management
 │   │   ├── todo.controller.js        # Todo CRUD
 │   │   └── aboutMe.controller.js     # "About Me" page
 │   ├── middleware/
@@ -34,18 +35,21 @@ REST API built with **Express.js** and **MongoDB (Mongoose)**: hardened session 
 │   │   ├── validate.middleware.js    # Zod validation
 │   │   ├── upload.middleware.js      # Profile picture upload (multer)
 │   │   └── error.middleware.js       # 404 + central error handler
-│   ├── models/                       # User, LoginEvent, Todo, AboutMe
-│   ├── routes/                       # /api/auth, /api/admin, /api/todos, /api/allaboutme
+│   ├── models/                       # User, LoginEvent, Todo, AboutMe, Creator
+│   ├── routes/                       # /api/auth, /api/admin, /api/todos, /api/allaboutme, /api/creators
 │   ├── validation/schemas.js         # All Zod input schemas
 │   ├── utils/
 │   │   ├── password.js               # Argon2id hashing + dummy hash
 │   │   ├── geo.js                    # IP lookup (MaxMind) + GPS checks
+│   │   ├── youtube.js                # YouTube Data API: subscriber counts
 │   │   ├── securityLogger.js         # JSON security events, secrets redacted
 │   │   └── crypto.js                 # Constant-time compare, random tokens
 │   ├── jobs/loginEventRetention.js   # Daily job: drop exact coordinates after 90 days
+│   ├── jobs/creatorRefresh.js        # Refresh YouTube subscriber counts (needs YOUTUBE_API_KEY)
 │   ├── app.js                        # Express app + middleware order
 │   └── server.js                     # Startup + graceful shutdown
 ├── scripts/make-admin.js             # Grant / revoke the admin role
+├── scripts/seed-creators.js          # Load scripts/data/hmong-creators.json
 ├── test/api.test.js                  # Integration tests (node:test)
 ├── data/                             # GeoLite2-City.mmdb goes here (not in git)
 ├── uploads/                          # Profile pictures (not in git)
@@ -180,6 +184,27 @@ Every login failure returns the same `401 "Invalid username or password"`, wheth
 | `GET` | `/api/admin/login-events` | Located login attempts for the map. Query: `days` (1–365, default 30), `limit` (1–5000, default 1000), `userId`, `success` | Admin |
 
 Non-admins get `403 "Forbidden"`.
+
+### 🎤 Hmong Creators (`/api/creators`, admin: `/api/admin/creators`)
+| Method | Endpoint | Description | Login |
+|--------|----------|-------------|-------|
+| `GET` | `/api/creators/top` | Hmong creators ranked by followers across YouTube, TikTok and Facebook. Query: `platform` (`youtube\|tiktok\|facebook`), `language` (`hmong\|lao\|thai\|vietnamese\|english`), `niche`, `region` (partial match), `limit` (1–100, default 20) | No |
+| `GET` | `/api/creators/top/by-platform` | Top `limit` (default 20) per platform: `{ youtube: [...], tiktok: [...], facebook: [...] }` | No |
+| `POST` | `/api/admin/creators` | Add: `name`, `platform` required; `url` (https), `followers`, `languages`, `niche`, `region`, `notes`; YouTube also `youtubeChannelId` (`UC...`) or `youtubeHandle` | Admin |
+| `PUT` | `/api/admin/creators/:id` | Update any field except `platform` (setting `followers` marks the count manual and dates it) | Admin |
+| `DELETE` | `/api/admin/creators/:id` | Delete | Admin |
+| `POST` | `/api/admin/creators/refresh` | Pull live YouTube subscriber counts now (`503` without `YOUTUBE_API_KEY`) | Admin |
+
+Each ranked entry has `rank`, `followers`, `followersSource` (`youtube_api` or `manual`) and `followersUpdatedAt`, so clients can show how fresh a number is. Creators with an unknown count are left out of the ranking.
+
+**Where the counts come from:** YouTube counts refresh automatically from the YouTube Data API v3 when `YOUTUBE_API_KEY` is set (at startup, then every `CREATOR_REFRESH_HOURS`, default 24). Facebook and TikTok offer no public follower-count API to ordinary apps (Meta needs an approved *Page Public Content Access* review, TikTok's Research API is for approved researchers), so admins update those counts with `PUT`.
+
+Load the starting list (22 creators researched from public trackers, counts as of late 2026):
+
+```bash
+npm run seed-creators              # adds missing creators, leaves existing ones alone
+npm run seed-creators -- --force   # overwrites existing ones with the file's values
+```
 
 ---
 
