@@ -107,7 +107,51 @@ const myLoginEventsQuery = z.object({
   success: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
 });
 
+// ---------- Hmong creators ----------
+const CREATOR_PLATFORMS = ['youtube', 'tiktok', 'facebook'];
+const CREATOR_LANGUAGES = ['hmong', 'lao', 'thai', 'vietnamese', 'english'];
+const creatorPlatform = z.enum(CREATOR_PLATFORMS, { error: `Platform must be: ${CREATOR_PLATFORMS.join(', ')}` });
+const creatorLanguage = z.enum(CREATOR_LANGUAGES, { error: `Language must be: ${CREATOR_LANGUAGES.join(', ')}` });
+
+const topCreatorsQuery = z.object({
+  platform: creatorPlatform.optional(),
+  language: z.string().trim().toLowerCase().pipe(creatorLanguage).optional(),
+  niche: z.string().trim().toLowerCase().max(50).optional(),
+  region: z.string().trim().max(60).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+const httpsUrl = z.string().trim().max(300).url().refine((u) => u.startsWith('https://'), 'URL must use https');
+const youtubeChannelId = z.string().trim().regex(/^UC[\w-]{22}$/, 'Invalid YouTube channel id (UC + 22 characters)');
+const youtubeHandle = z.string().trim().regex(/^@?[\w.-]{3,100}$/, 'Invalid YouTube handle');
+
+const creatorFields = {
+  name: z.string().trim().min(1).max(120),
+  url: z.union([httpsUrl, z.literal('')]),
+  youtubeChannelId: z.union([youtubeChannelId, z.null()]),
+  youtubeHandle: z.union([youtubeHandle, z.null()]),
+  followers: z.union([z.number().int().min(0).max(10_000_000_000), z.null()]),
+  languages: z.array(creatorLanguage).max(5),
+  niche: z.string().trim().toLowerCase().max(50),
+  region: z.string().trim().max(60),
+  notes: z.string().trim().max(500),
+};
+
+const createCreatorBody = z.object({
+  ...Object.fromEntries(Object.entries(creatorFields).map(([k, v]) => [k, v.optional()])),
+  name: creatorFields.name,
+  platform: creatorPlatform,
+});
+
+// Platform is fixed after creation; at least one field must change
+const updateCreatorBody = z
+  .object(Object.fromEntries(Object.entries(creatorFields).map(([k, v]) => [k, v.optional()])))
+  .refine((b) => Object.values(b).some((v) => v !== undefined), { message: 'Nothing to update' });
+
 module.exports = {
+  topCreatorsQuery,
+  createCreatorBody,
+  updateCreatorBody,
   idParams,
   loginEventsQuery,
   myLoginEventsQuery,

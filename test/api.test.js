@@ -525,3 +525,90 @@ test('users see only their own login locations', async () => {
   assert.equal((await createAgent().request('GET', '/api/auth/login-events')).status, 401);
   assert.equal((await lee.agent.request('GET', '/api/admin/login-events')).status, 403, 'still no access to everyone');
 });
+
+test('Hmong creators: top ranking, admin management and YouTube refresh', async () => {
+  const User = require('../src/models/user.model');
+  const config = require('../src/config');
+  const { refreshYoutubeCreators } = require('../src/jobs/creatorRefresh');
+
+  const viewer = await registerAndLogin('creatorfan');
+  const admin = await registerAndLogin('creatoradmin');
+  await User.updateOne({ _id: admin.id }, { $set: { role: 'admin' } });
+
+  const add = (body) => admin.agent.request('POST', '/api/admin/creators', { body });
+  const yt = await add({ name: 'Big Channel', platform: 'youtube', youtubeChannelId: 'UCs6Jrb-GcbxfTwzpNzF_uYQ', followers: 1000, languages: ['hmong'], niche: 'Music', region: 'Laos' });
+  assert.equal(yt.status, 201, JSON.stringify(yt.body));
+  assert.equal(yt.body.creator.niche, 'music');
+  assert.equal(yt.body.creator.followersSource, 'manual');
+  assert.equal((await add({ name: 'Handle Channel', platform: 'youtube', youtubeHandle: 'hmongdid', followers: 50 })).status, 201);
+  assert.equal((await add({ name: 'Tok', platform: 'tiktok', followers: 5000, languages: ['vietnamese'], region: 'Vietnam' })).status, 201);
+  assert.equal((await add({ name: 'Page', platform: 'facebook', url: 'https://www.facebook.com/page/', followers: 300 })).status, 201);
+  assert.equal((await add({ name: 'Unknown', platform: 'facebook' })).status, 201);
+
+  // Validation and conflicts
+  assert.equal((await add({ name: 'Tok', platform: 'tiktok' })).status, 409);
+  assert.equal((await add({ name: 'X', platform: 'myspace' })).status, 400);
+  assert.equal((await add({ name: 'X', platform: 'facebook', url: 'http://insecure.example' })).status, 400);
+  assert.equal((await add({ name: 'X', platform: 'tiktok', youtubeHandle: '@nope' })).status, 400);
+  assert.equal((await viewer.agent.request('POST', '/api/admin/creators', { body: { name: 'X', platform: 'tiktok' } })).status, 403);
+
+  // Ranking: highest first, unknown counts left out, filters work
+  const top = await viewer.agent.request('GET', '/api/creators/top');
+  assert.equal(top.status, 200);
+  assert.deepEqual(top.body.creators.map((c) => c.name), ['Tok', 'Big Channel', 'Page', 'Handle Channel']);
+  assert.deepEqual(top.body.creators.map((c) => c.rank), [1, 2, 3, 4]);
+  assert.deepEqual((await viewer.agent.request('GET', '/api/creators/top?platform=youtube&limit=1')).body.creators.map((c) => c.name), ['Big Channel']);
+  assert.deepEqual((await viewer.agent.request('GET', '/api/creators/top?language=Hmong')).body.creators.map((c) => c.name), ['Big Channel']);
+  assert.deepEqual((await viewer.agent.request('GET', '/api/creators/top?region=viet')).body.creators.map((c) => c.name), ['Tok']);
+  assert.equal((await viewer.agent.request('GET', '/api/creators/top?limit=500')).status, 400);
+  assert.equal((await createAgent().request('GET', '/api/creators/top')).status, 200);
+
+  const byPlatform = await viewer.agent.request('GET', '/api/creators/top/by-platform?limit=5');
+  assert.deepEqual(byPlatform.body.youtube.map((c) => c.name), ['Big Channel', 'Handle Channel']);
+  assert.deepEqual(byPlatform.body.tiktok.map((c) => c.name), ['Tok']);
+  assert.deepEqual(byPlatform.body.facebook.map((c) => c.name), ['Page']);
+
+  // Manual update
+  const upd = await admin.agent.request('PUT', `/api/admin/creators/${top.body.creators[2].id}`, { body: { followers: 9000 } });
+  assert.equal(upd.status, 200);
+  assert.equal(upd.body.creator.followers, 9000);
+  assert.ok(upd.body.creator.followersUpdatedAt);
+  assert.equal((await admin.agent.request('PUT', `/api/admin/creators/${top.body.creators[2].id}`, { body: {} })).status, 400);
+
+  // Refresh without a key is refused
+  assert.equal((await admin.agent.request('POST', '/api/admin/creators/refresh')).status, 503);
+
+  // YouTube refresh with a stubbed API: by id, by handle (id gets stored), hidden counts kept
+  const realFetch = global.fetch;
+  const youtubeUrls = [];
+  config.YOUTUBE_API_KEY = 'test-key';
+  global.fetch = async (url, opts) => {
+    if (!String(url).startsWith('https://www.googleapis.com/')) return realFetch(url, opts);
+    youtubeUrls.push(String(url));
+    const params = new URL(url).searchParams;
+    const items = params.get('forHandle') === 'hmongdid'
+      ? [{ id: 'UCaaaaaaaaaaaaaaaaaaaaaa', statistics: { hiddenSubscriberCount: true } }]
+      : params.get('id') ? [{ id: 'UCs6Jrb-GcbxfTwzpNzF_uYQ', statistics: { subscriberCount: '123456' } }] : [];
+    return new Response(JSON.stringify({ items }), { headers: { 'Content-Type': 'application/json' } });
+  };
+  try {
+    const result = await refreshYoutubeCreators();
+    assert.deepEqual(result, { checked: 2, updated: 2, notFound: [] });
+  } finally {
+    global.fetch = realFetch;
+    config.YOUTUBE_API_KEY = '';
+  }
+  assert.equal(youtubeUrls.length, 2);
+  const after = (await viewer.agent.request('GET', '/api/creators/top?platform=youtube')).body.creators;
+  assert.deepEqual(after.map((c) => [c.name, c.followers, c.followersSource]), [
+    ['Big Channel', 123456, 'youtube_api'],
+    ['Handle Channel', 50, 'manual'],
+  ]);
+  const Creator = require('../src/models/creator.model');
+  assert.equal((await Creator.findOne({ name: 'Handle Channel' })).youtubeChannelId, 'UCaaaaaaaaaaaaaaaaaaaaaa');
+
+  // Delete
+  const del = await admin.agent.request('DELETE', `/api/admin/creators/${yt.body.creator.id}`);
+  assert.equal(del.status, 200);
+  assert.equal((await admin.agent.request('DELETE', `/api/admin/creators/${yt.body.creator.id}`)).status, 404);
+});

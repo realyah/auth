@@ -98,4 +98,9 @@ module.exports = {
 
   // Where uploaded files (profile pictures) are stored on disk
   UPLOAD_DIR: path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, "../../uploads")),
+
+  // Hmong creators ranking: YouTube Data API v3 key for live subscriber counts (optional;
+  // without it counts stay as entered by admins) and how often to refresh them
+  YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY || "",
+  CREATOR_REFRESH_HOURS: Number(process.env.CREATOR_REFRESH_HOURS) || 24,
 };
